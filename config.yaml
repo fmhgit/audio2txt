@@ -1,0 +1,53 @@
+asr:
+  mode: "local"
+  model: "paraformer-zh"
+  vad_model: "fsmn-vad"
+  punc_model: "ct-punc"
+  device: "cuda"
+  ncnn: false
+  hotwords: ""
+  timeout: 600
+
+asr_remote:
+  mode: "remote"
+  model: "iic/FunASR1.5"
+  api_key: ""
+  timeout: 600
+
+llm:
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"
+  model: "qwen2.5:14b"
+  temperature: 0.3
+  max_tokens: 8192
+  timeout: 120
+  retry:
+    max_retries: 3
+    backoff_base: 2
+    backoff_max: 30
+
+correction:
+  chunk_size: 2000
+  chunk_overlap: 200
+  prompt_template: |
+    你是一位专业的文字校对专家。以下是一段语音识别产生的文字，可能存在错别字、多音字错误、同音字混淆等问题。
+    请根据上下文语义进行矫正，使文字通顺合理、语义正确。
+
+    矫正规则：
+    1. 修正明显的错别字和多音字错误
+    2. 对于语音中不清晰或无法确定的字词，可用同义字替换，保证语义正确
+    3. 尽量保持原文风格和用词，不要随意增删内容
+    4. 保持原文段落结构不变
+    5. 只输出矫正后的文字，不要添加任何解释说明
+
+    原文：
+    {text}
+
+    矫正后的文字：
+
+output:
+  format: "plain"
+  save_raw: true
+  save_corrected: true
+  raw_suffix: ".raw.txt"
+  corrected_suffix: ".corrected.txt"
